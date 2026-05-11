@@ -1,8 +1,17 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { useAppData } from '../hooks/useAppData.jsx'
+import { DifficultyChart } from '../components/DifficultyChart.jsx'
+import { PatternMasteryList } from '../components/PatternMasteryList.jsx'
 import { StatCard } from '../components/StatCard.jsx'
+import { StreakChart } from '../components/StreakChart.jsx'
+import { useAppData } from '../hooks/useAppData.jsx'
+import {
+  buildDifficultyDistribution,
+  buildStreakSeries,
+  computePatternMastery,
+} from '../lib/analytics.js'
 import { formatDisplayDate, getTodayDate } from '../lib/date.js'
+import { getSuggestedMode } from '../lib/schedule.js'
 
 function computeStreak(sessions, todayYmd) {
   const done = new Set(
@@ -25,20 +34,6 @@ function computeStreak(sessions, todayYmd) {
     }
   }
   return streak
-}
-
-function suggestedMode(todayYmd) {
-  const dow = new Date(todayYmd + 'T12:00:00').getDay()
-  const map = {
-    1: { label: 'Day A', hint: 'Pick and solve a new problem.', path: '/day-a' },
-    2: { label: 'Day B', hint: 'Redo two older problems from memory.', path: '/day-b' },
-    3: { label: 'Day A', hint: 'Pick and solve a new problem.', path: '/day-a' },
-    4: { label: 'Day B', hint: 'Redo two older problems from memory.', path: '/day-b' },
-    5: { label: 'Day A', hint: 'Pick and solve a new problem.', path: '/day-a' },
-    6: { label: 'Weekend Pattern', hint: 'Learn and record a new pattern.', path: '/weekend' },
-    0: { label: 'Weekend / Review', hint: 'Patterns or light review.', path: '/patterns' },
-  }
-  return map[dow]
 }
 
 export function Dashboard() {
@@ -97,7 +92,20 @@ export function Dashboard() {
     }
   }, [data.problems, data.sessions, today])
 
-  const mode = suggestedMode(today)
+  const streakSeries = useMemo(
+    () => buildStreakSeries(data.sessions || [], today, 28),
+    [data.sessions, today],
+  )
+  const difficulty = useMemo(
+    () => buildDifficultyDistribution(data.problems || []),
+    [data.problems],
+  )
+  const mastery = useMemo(
+    () => computePatternMastery(data.problems || [], data.patterns || []).slice(0, 8),
+    [data.problems, data.patterns],
+  )
+
+  const mode = getSuggestedMode(today, data.settings?.weeklyPlan)
   const maxPatternCount = Math.max(1, ...stats.topPatterns.map(([, n]) => n))
 
   return (
@@ -143,6 +151,39 @@ export function Dashboard() {
           <StatCard label="Never reviewed" value={stats.neverReviewed} />
           <StatCard label="Avg review / problem" value={stats.avgReview} />
           <StatCard tone="sun" label="Streak (days)" value={stats.streak} hint="Keep it going." />
+        </div>
+      </section>
+
+      <section className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <div className="surface p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-ink-900 dark:text-cream-50">
+            Practice <span className="accent-italic">streak</span>.
+          </h2>
+          <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">Last 28 days of logged sessions.</p>
+          <div className="mt-5">
+            <StreakChart series={streakSeries} />
+          </div>
+        </div>
+        <div className="surface p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-ink-900 dark:text-cream-50">
+            Difficulty <span className="accent-italic">mix</span>.
+          </h2>
+          <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">Active problems by difficulty.</p>
+          <div className="mt-5">
+            <DifficultyChart counts={difficulty.counts} total={difficulty.total} />
+          </div>
+        </div>
+      </section>
+
+      <section className="surface p-6 sm:p-8">
+        <h2 className="text-xl font-bold text-ink-900 dark:text-cream-50">
+          Pattern <span className="accent-italic">mastery</span>.
+        </h2>
+        <p className="mt-1 text-sm text-ink-500 dark:text-ink-400">
+          Score blends solved count, reviews, and redo success.
+        </p>
+        <div className="mt-5">
+          <PatternMasteryList rows={mastery} />
         </div>
       </section>
 

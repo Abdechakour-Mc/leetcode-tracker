@@ -1,6 +1,6 @@
 const DIFFICULTIES = new Set(['Easy', 'Medium', 'Hard'])
 const STATUSES = new Set(['Solved', 'Retry', 'Studying', 'Archived'])
-const SESSION_TYPES = new Set(['DayA', 'DayB', 'Weekend'])
+const SESSION_TYPES = new Set(['DayA', 'DayB', 'Weekend', 'Review'])
 const SESSION_RESULTS = new Set(['Completed', 'Partial', 'Failed', 'Skipped'])
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/

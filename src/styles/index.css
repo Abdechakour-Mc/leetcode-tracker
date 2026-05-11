@@ -5,7 +5,7 @@
 @layer base {
   html,
   body {
-    @apply bg-cream-100 text-ink-900 antialiased;
+    @apply bg-cream-100 text-ink-900 antialiased dark:bg-ink-900 dark:text-cream-50;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     font-feature-settings: 'ss01', 'cv11';
   }
@@ -21,6 +21,18 @@
         transparent 45%
       );
     background-attachment: fixed;
+  }
+  .dark body {
+    background-image: radial-gradient(
+        circle at 0% 0%,
+        rgba(245, 200, 66, 0.08),
+        transparent 35%
+      ),
+      radial-gradient(
+        circle at 100% 0%,
+        rgba(63, 108, 231, 0.12),
+        transparent 40%
+      );
   }
   h1,
   h2,
@@ -42,37 +54,67 @@
   }
 
   .surface {
-    @apply rounded-3xl bg-white border border-ink-900/5;
+    @apply rounded-3xl bg-white border border-ink-900/5 dark:bg-ink-800 dark:border-cream-50/10;
   }
 
   .surface-cream {
-    @apply rounded-3xl bg-cream-50 border border-ink-900/5;
+    @apply rounded-3xl bg-cream-50 border border-ink-900/5 dark:bg-ink-800 dark:border-cream-50/10;
   }
 
   .btn-pill {
     @apply inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
   }
   .btn-dark {
-    @apply btn-pill bg-ink-900 text-cream-50 hover:bg-ink-800;
+    @apply btn-pill bg-ink-900 text-cream-50 hover:bg-ink-800 dark:bg-sun dark:text-ink-900 dark:hover:brightness-95;
   }
   .btn-sun {
     @apply btn-pill bg-sun text-ink-900 hover:brightness-95;
   }
   .btn-light {
-    @apply btn-pill bg-white text-ink-900 border border-ink-900/10 hover:bg-cream-50;
+    @apply btn-pill bg-white text-ink-900 border border-ink-900/10 hover:bg-cream-50 dark:bg-ink-700 dark:text-cream-50 dark:border-cream-50/10 dark:hover:bg-ink-600;
   }
   .btn-coral {
     @apply btn-pill bg-coral text-white hover:brightness-95;
   }
   .btn-ghost {
-    @apply btn-pill bg-transparent text-ink-700 hover:bg-ink-900/5;
+    @apply btn-pill bg-transparent text-ink-700 hover:bg-ink-900/5 dark:text-cream-200 dark:hover:bg-cream-50/10;
   }
 
   .input-base {
-    @apply w-full rounded-2xl border border-ink-900/10 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-ink-900/40 focus:ring-2 focus:ring-sun/30 transition;
+    @apply w-full rounded-2xl border border-ink-900/10 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-ink-900/40 focus:ring-2 focus:ring-sun/30 transition dark:bg-ink-800 dark:text-cream-50 dark:border-cream-50/10 dark:placeholder:text-ink-400 dark:focus:border-sun/50;
   }
 
   .chip {
     @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
+  }
+
+  .markdown-content {
+    @apply text-sm leading-relaxed text-ink-800 dark:text-cream-100;
+  }
+  .markdown-content h1,
+  .markdown-content h2,
+  .markdown-content h3 {
+    @apply mt-4 mb-2 font-bold text-ink-900 dark:text-cream-50;
+  }
+  .markdown-content p {
+    @apply my-2;
+  }
+  .markdown-content ul {
+    @apply my-2 list-disc pl-5;
+  }
+  .markdown-content ol {
+    @apply my-2 list-decimal pl-5;
+  }
+  .markdown-content code {
+    @apply rounded bg-cream-100 px-1.5 py-0.5 font-mono text-xs dark:bg-ink-700;
+  }
+  .markdown-content pre {
+    @apply my-3 overflow-x-auto rounded-2xl bg-ink-900 p-4 text-cream-50 dark:bg-black;
+  }
+  .markdown-content pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
+  .markdown-content a {
+    @apply text-sky underline underline-offset-2;
   }
 }

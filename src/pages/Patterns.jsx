@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useAppData } from '../hooks/useAppData.jsx'
+import { computePatternMastery } from '../lib/analytics.js'
 import { PatternCard } from '../components/PatternCard.jsx'
 import { ConfirmModal } from '../components/ConfirmModal.jsx'
 
@@ -20,6 +21,7 @@ export function Patterns() {
   const [editor, setEditor] = useState(null)
   const [form, setForm] = useState(emptyPattern())
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [expandedId, setExpandedId] = useState(null)
 
   const filtered = useMemo(() => {
     const list = [...(data.patterns || [])]
@@ -43,6 +45,11 @@ export function Patterns() {
     }
     return m
   }, [data.problems])
+
+  const masteryByName = useMemo(() => {
+    const rows = computePatternMastery(data.problems || [], data.patterns || [])
+    return Object.fromEntries(rows.map((row) => [row.name, row.score]))
+  }, [data.problems, data.patterns])
 
   function openNew() {
     setEditor('new')
@@ -133,19 +140,18 @@ export function Patterns() {
         className="input-base max-w-md"
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         {filtered.map((p) => (
-          <div key={p.id} className="space-y-1.5">
-            <PatternCard
-              pattern={p}
-              onEdit={() => openEdit(p)}
-              onDelete={() => setDeleteTarget(p)}
-            />
-            <div className="px-1 text-xs text-ink-500">
-              Linked problems (by pattern name):{' '}
-              <span className="font-semibold text-ink-700">{usage[p.name] ?? 0}</span>
-            </div>
-          </div>
+          <PatternCard
+            key={p.id}
+            pattern={p}
+            linkedCount={usage[p.name] ?? 0}
+            masteryScore={masteryByName[p.name] ?? 0}
+            expanded={expandedId === p.id}
+            onToggle={(id) => setExpandedId((current) => (current === id ? null : id))}
+            onEdit={() => openEdit(p)}
+            onDelete={() => setDeleteTarget(p)}
+          />
         ))}
       </div>
 

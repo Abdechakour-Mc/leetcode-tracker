@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
-import { useAppData } from '../hooks/useAppData.jsx'
-import { ProblemTable } from '../components/ProblemTable.jsx'
+import { MarkdownContent } from '../components/MarkdownContent.jsx'
 import { ConfirmModal } from '../components/ConfirmModal.jsx'
-import { getTodayDate } from '../lib/date.js'
+import { ProblemTable } from '../components/ProblemTable.jsx'
+import { useAppData } from '../hooks/useAppData.jsx'
+import { getReviewHistoryForProblem } from '../lib/analytics.js'
+import { formatDisplayDate, getTodayDate } from '../lib/date.js'
 
 const difficulties = ['Easy', 'Medium', 'Hard']
 const statuses = ['Solved', 'Retry', 'Studying', 'Archived']
@@ -18,6 +20,7 @@ function emptyProblem() {
     notes: '',
     mistakes: '',
     keyIdea: '',
+    solutionCode: '',
   }
 }
 
@@ -93,8 +96,14 @@ export function Problems() {
       notes: p.notes || '',
       mistakes: p.mistakes || '',
       keyIdea: p.keyIdea || '',
+      solutionCode: p.solutionCode || '',
     })
   }
+
+  const reviewHistory = useMemo(() => {
+    if (!editor || editor === 'new') return []
+    return getReviewHistoryForProblem(data.sessions || [], editor)
+  }, [data.sessions, editor])
 
   function saveProblem() {
     const tags = form.tags
@@ -123,6 +132,7 @@ export function Problems() {
           notes: form.notes,
           mistakes: form.mistakes,
           keyIdea: form.keyIdea,
+          solutionCode: form.solutionCode,
           createdAt: now,
           updatedAt: now,
         })
@@ -140,6 +150,7 @@ export function Problems() {
         p.notes = form.notes
         p.mistakes = form.mistakes
         p.keyIdea = form.keyIdea
+        p.solutionCode = form.solutionCode
         p.updatedAt = now
       })
     }
@@ -147,12 +158,24 @@ export function Problems() {
   }
 
   function markReviewed(p) {
+    const now = new Date().toISOString()
     updateData((d) => {
       const x = d.problems.find((z) => z.id === p.id)
       if (!x) return
       x.reviewCount = (x.reviewCount ?? 0) + 1
       x.lastReviewedAt = today
-      x.updatedAt = new Date().toISOString()
+      x.updatedAt = now
+      d.sessions.push({
+        id: crypto.randomUUID(),
+        type: 'Review',
+        date: today,
+        problemIds: [p.id],
+        patternIds: [],
+        result: 'Completed',
+        durationMinutes: null,
+        notes: 'Manual review from Problems page',
+        createdAt: now,
+      })
     })
   }
 
@@ -184,7 +207,7 @@ export function Problems() {
           <h1 className="mt-1 text-4xl font-bold text-ink-900">
             Your <span className="accent-italic">problems</span>.
           </h1>
-          <p className="text-ink-600 mt-2">A log of everything you've solved.</p>
+          <p className="text-ink-600 mt-2">A log of everything you have solved.</p>
         </div>
         <button type="button" onClick={openNew} className="btn-dark">
           + Add problem
@@ -283,7 +306,7 @@ export function Problems() {
             aria-label="Close"
             onClick={() => setEditor(null)}
           />
-          <div className="relative z-10 w-full max-w-lg rounded-3xl bg-white p-7 border border-ink-900/5 max-h-[90vh] overflow-y-auto">
+          <div className="relative z-10 w-full max-w-2xl rounded-3xl bg-white dark:bg-ink-800 p-7 border border-ink-900/5 dark:border-cream-50/10 max-h-[90vh] overflow-y-auto">
             <h2 className="text-2xl font-bold text-ink-900">
               {editor === 'new' ? 'New problem' : 'Edit problem'}
             </h2>
@@ -344,27 +367,72 @@ export function Problems() {
                   onChange={(e) => setForm({ ...form, tags: e.target.value })}
                 />
               </Field>
-              <Field label="Notes">
+              <Field label="Notes (Markdown)">
                 <textarea
-                  className="input-base min-h-[80px]"
+                  className="input-base min-h-[80px] font-mono text-xs"
                   value={form.notes}
                   onChange={(e) => setForm({ ...form, notes: e.target.value })}
                 />
+                <div className="mt-2 rounded-2xl border border-ink-900/5 dark:border-cream-50/10 p-3">
+                  <MarkdownContent value={form.notes} />
+                </div>
               </Field>
-              <Field label="Mistakes">
+              <Field label="Mistakes (Markdown)">
                 <textarea
-                  className="input-base min-h-[64px]"
+                  className="input-base min-h-[64px] font-mono text-xs"
                   value={form.mistakes}
                   onChange={(e) => setForm({ ...form, mistakes: e.target.value })}
                 />
+                <div className="mt-2 rounded-2xl border border-ink-900/5 dark:border-cream-50/10 p-3">
+                  <MarkdownContent value={form.mistakes} />
+                </div>
               </Field>
-              <Field label="Key idea">
+              <Field label="Key idea (Markdown)">
                 <textarea
-                  className="input-base min-h-[64px]"
+                  className="input-base min-h-[64px] font-mono text-xs"
                   value={form.keyIdea}
                   onChange={(e) => setForm({ ...form, keyIdea: e.target.value })}
                 />
+                <div className="mt-2 rounded-2xl border border-ink-900/5 dark:border-cream-50/10 p-3">
+                  <MarkdownContent value={form.keyIdea} />
+                </div>
               </Field>
+              <Field label="Solution code">
+                <textarea
+                  className="input-base min-h-[120px] font-mono text-xs"
+                  value={form.solutionCode}
+                  onChange={(e) => setForm({ ...form, solutionCode: e.target.value })}
+                  placeholder="Paste your final solution here…"
+                />
+              </Field>
+              {editor !== 'new' ? (
+                <section className="rounded-2xl border border-ink-900/5 dark:border-cream-50/10 p-4">
+                  <div className="text-[11px] font-semibold uppercase tracking-widest text-ink-500">
+                    Review history
+                  </div>
+                  {reviewHistory.length ? (
+                    <ul className="mt-2 space-y-2 text-sm">
+                      {reviewHistory.map((entry) => (
+                        <li
+                          key={`${entry.date}-${entry.type}-${entry.result}`}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-cream-50 px-3 py-2 dark:bg-ink-700/60"
+                        >
+                          <span className="font-medium text-ink-900 dark:text-cream-50">
+                            {formatDisplayDate(entry.date)}
+                          </span>
+                          <span className="text-ink-500 dark:text-ink-400">
+                            {entry.type} · {entry.result}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-sm text-ink-500 dark:text-ink-400">
+                      No review sessions logged yet.
+                    </p>
+                  )}
+                </section>
+              ) : null}
             </div>
             <div className="mt-7 flex justify-end gap-2">
               <button type="button" className="btn-light" onClick={() => setEditor(null)}>

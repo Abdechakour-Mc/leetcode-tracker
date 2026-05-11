@@ -2,8 +2,9 @@ import { useRef, useState } from 'react'
 import { useAppData } from '../hooks/useAppData.jsx'
 import { ConfirmModal } from '../components/ConfirmModal.jsx'
 import { downloadJson, readJsonFile } from '../lib/exportImport.js'
-import { validateAppData } from '../lib/validators.js'
 import { formatDisplayDate } from '../lib/date.js'
+import { SCHEDULE_OPTIONS, WEEKDAY_LABELS } from '../lib/schedule.js'
+import { validateAppData } from '../lib/validators.js'
 
 export function Settings() {
   const {
@@ -191,6 +192,48 @@ export function Settings() {
             }
           />
         </Field>
+        <Field label="Theme">
+          <select
+            className="input-base max-w-md"
+            value={data.settings?.theme || 'system'}
+            onChange={(e) =>
+              updateData((d) => {
+                d.settings.theme = e.target.value
+              })
+            }
+          >
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </Field>
+        <div className="space-y-2">
+          <div className="text-[11px] font-semibold uppercase tracking-widest text-ink-500">
+            Weekly schedule
+          </div>
+          {(data.settings?.weeklyPlan || []).map((value, index) => (
+            <label key={WEEKDAY_LABELS[index]} className="flex items-center justify-between gap-3">
+              <span className="text-sm font-medium text-ink-800 dark:text-cream-100">
+                {WEEKDAY_LABELS[index]}
+              </span>
+              <select
+                className="input-base max-w-xs"
+                value={value}
+                onChange={(e) =>
+                  updateData((d) => {
+                    d.settings.weeklyPlan[index] = e.target.value
+                  })
+                }
+              >
+                {SCHEDULE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
       </Section>
 
       <Section title="Export / import" tone="plum">

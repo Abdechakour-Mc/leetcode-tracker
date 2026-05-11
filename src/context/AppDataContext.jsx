@@ -26,6 +26,8 @@ import {
   writeLocalCache,
   writeStoredFileId,
 } from '../lib/storage.js'
+import { normalizeWeeklyPlan } from '../lib/schedule.js'
+import { applyThemePreference } from '../lib/theme.js'
 import { validateAppData } from '../lib/validators.js'
 
 const DEBOUNCE_MS = 850
@@ -34,10 +36,13 @@ export const AppDataContext = createContext(null)
 
 function mergeWithDefaults(raw) {
   const base = createDefaultData()
+  const settings = { ...base.settings, ...(raw.settings || {}) }
+  settings.weeklyPlan = normalizeWeeklyPlan(settings.weeklyPlan)
+  if (!settings.theme) settings.theme = 'system'
   return {
     ...base,
     ...raw,
-    settings: { ...base.settings, ...(raw.settings || {}) },
+    settings,
     problems: Array.isArray(raw.problems) ? raw.problems : [],
     patterns: Array.isArray(raw.patterns) ? raw.patterns : [],
     sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
@@ -73,6 +78,15 @@ export function AppDataProvider({ children }) {
   useEffect(() => {
     dataRef.current = data
   }, [data])
+
+  useEffect(() => {
+    applyThemePreference(data.settings?.theme || 'system')
+    if (typeof window === 'undefined') return undefined
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = () => applyThemePreference(data.settings?.theme || 'system')
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [data.settings?.theme])
 
   useEffect(() => {
     accessTokenRef.current = accessToken

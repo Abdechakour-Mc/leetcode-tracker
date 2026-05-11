@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useAppData } from '../hooks/useAppData.jsx'
 import { DifficultyBadge } from '../components/Badges.jsx'
+import { MarkdownContent } from '../components/MarkdownContent.jsx'
 import { formatDisplayDate, getTodayDate } from '../lib/date.js'
 import { orderedDayBCandidates, pickDayBWithSkips } from '../lib/picker.js'
 import { readDayBSkips, writeDayBSkips } from '../lib/storage.js'
@@ -137,11 +138,11 @@ export function DayB() {
               </div>
 
               {reveal[p.id] ? (
-                <div className="rounded-2xl bg-cream-100 border border-ink-900/5 p-4 text-sm text-ink-700 whitespace-pre-wrap">
-                  <div className="text-[11px] font-semibold uppercase tracking-widest text-ink-500 mb-1">
+                <div className="rounded-2xl bg-cream-100 border border-ink-900/5 p-4 dark:bg-ink-700/60 dark:border-cream-50/10">
+                  <div className="text-[11px] font-semibold uppercase tracking-widest text-ink-500 mb-2">
                     Notes
                   </div>
-                  {p.notes || '—'}
+                  <MarkdownContent value={p.notes} />
                 </div>
               ) : (
                 <button

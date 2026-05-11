@@ -20,6 +20,7 @@ export function DayA() {
   const [notes, setNotes] = useState('')
   const [mistakes, setMistakes] = useState('')
   const [keyIdea, setKeyIdea] = useState('')
+  const [solutionCode, setSolutionCode] = useState('')
   const [message, setMessage] = useState('')
 
   function onSubmit(e) {
@@ -58,6 +59,7 @@ export function DayA() {
         p.notes = notes
         p.mistakes = mistakes
         p.keyIdea = keyIdea
+        p.solutionCode = solutionCode
         p.status = solved ? 'Solved' : 'Retry'
         if (!p.firstSolvedAt) p.firstSolvedAt = today
         p.updatedAt = now
@@ -81,6 +83,7 @@ export function DayA() {
           notes,
           mistakes,
           keyIdea,
+          solutionCode,
           createdAt: now,
           updatedAt: now,
         })
@@ -108,6 +111,7 @@ export function DayA() {
     setNotes('')
     setMistakes('')
     setKeyIdea('')
+    setSolutionCode('')
   }
 
   return (
@@ -120,7 +124,7 @@ export function DayA() {
           Log a <span className="accent-italic">new</span> problem.
         </h1>
         <p className="text-ink-700 mt-3 max-w-md">
-          Capture today's solve. Notes are gold — your future self will thank you.
+          Capture today&apos;s solve. Notes are gold — your future self will thank you.
         </p>
       </header>
 
@@ -208,6 +212,14 @@ export function DayA() {
             className="input-base min-h-[72px]"
             value={keyIdea}
             onChange={(e) => setKeyIdea(e.target.value)}
+          />
+        </Field>
+        <Field label="Solution code">
+          <textarea
+            className="input-base min-h-[120px] font-mono text-xs"
+            value={solutionCode}
+            onChange={(e) => setSolutionCode(e.target.value)}
+            placeholder="Paste your final solution here…"
           />
         </Field>
         {message ? (

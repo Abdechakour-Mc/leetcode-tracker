@@ -26,15 +26,15 @@ export function Layout() {
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
-      <aside className="md:w-72 shrink-0 md:sticky md:top-0 md:h-screen md:border-r border-ink-900/5 bg-cream-50/80 backdrop-blur-sm flex flex-col">
+      <aside className="md:w-72 shrink-0 md:sticky md:top-0 md:h-screen md:border-r border-ink-900/5 dark:border-cream-50/10 bg-cream-50/80 dark:bg-ink-800/90 backdrop-blur-sm flex flex-col">
         <div className="p-6">
           <div className="flex items-center gap-2">
             <div className="h-9 w-9 rounded-2xl bg-ink-900 text-cream-50 grid place-items-center font-bold text-sm">
               LC
             </div>
             <div>
-              <div className="font-bold text-ink-900 leading-tight">{appName}</div>
-              <div className="text-[11px] uppercase tracking-widest text-ink-500">
+              <div className="font-bold text-ink-900 dark:text-cream-50 leading-tight">{appName}</div>
+              <div className="text-[11px] uppercase tracking-widest text-ink-500 dark:text-ink-400">
                 practice · review
               </div>
             </div>
