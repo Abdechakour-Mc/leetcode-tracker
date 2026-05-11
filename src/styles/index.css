@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    @apply bg-cream-100 text-ink-900 antialiased;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  body {
+    background-image: radial-gradient(
+        circle at 0% 0%,
+        rgba(245, 200, 66, 0.08),
+        transparent 40%
+      ),
+      radial-gradient(
+        circle at 100% 0%,
+        rgba(231, 111, 81, 0.06),
+        transparent 45%
+      );
+    background-attachment: fixed;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply tracking-tight;
+  }
+  ::selection {
+    background: #f5c842;
+    color: #141414;
+  }
+}
+
+@layer components {
+  .accent-italic {
+    font-family: 'Fraunces', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .surface {
+    @apply rounded-3xl bg-white border border-ink-900/5;
+  }
+
+  .surface-cream {
+    @apply rounded-3xl bg-cream-50 border border-ink-900/5;
+  }
+
+  .btn-pill {
+    @apply inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-dark {
+    @apply btn-pill bg-ink-900 text-cream-50 hover:bg-ink-800;
+  }
+  .btn-sun {
+    @apply btn-pill bg-sun text-ink-900 hover:brightness-95;
+  }
+  .btn-light {
+    @apply btn-pill bg-white text-ink-900 border border-ink-900/10 hover:bg-cream-50;
+  }
+  .btn-coral {
+    @apply btn-pill bg-coral text-white hover:brightness-95;
+  }
+  .btn-ghost {
+    @apply btn-pill bg-transparent text-ink-700 hover:bg-ink-900/5;
+  }
+
+  .input-base {
+    @apply w-full rounded-2xl border border-ink-900/10 bg-white px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-ink-900/40 focus:ring-2 focus:ring-sun/30 transition;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold;
+  }
+}
